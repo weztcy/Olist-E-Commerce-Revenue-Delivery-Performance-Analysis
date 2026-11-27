@@ -1,0 +1,247 @@
+{
+  "profiling": {
+    "tables": {
+      "orders": {
+        "rows": 99441,
+        "cols": 8,
+        "columns": [
+          "order_id",
+          "customer_id",
+          "order_status",
+          "order_purchase_timestamp",
+          "order_approved_at",
+          "order_delivered_carrier_date",
+          "order_delivered_customer_date",
+          "order_estimated_delivery_date"
+        ],
+        "exact_duplicates": 0,
+        "null_counts": {
+          "order_approved_at": 160,
+          "order_delivered_carrier_date": 1783,
+          "order_delivered_customer_date": 2965
+        }
+      },
+      "items": {
+        "rows": 112650,
+        "cols": 7,
+        "columns": [
+          "order_id",
+          "order_item_id",
+          "product_id",
+          "seller_id",
+          "shipping_limit_date",
+          "price",
+          "freight_value"
+        ],
+        "exact_duplicates": 0,
+        "null_counts": {}
+      },
+      "payments": {
+        "rows": 103886,
+        "cols": 5,
+        "columns": [
+          "order_id",
+          "payment_sequential",
+          "payment_type",
+          "payment_installments",
+          "payment_value"
+        ],
+        "exact_duplicates": 0,
+        "null_counts": {}
+      },
+      "reviews": {
+        "rows": 99224,
+        "cols": 7,
+        "columns": [
+          "review_id",
+          "order_id",
+          "review_score",
+          "review_comment_title",
+          "review_comment_message",
+          "review_creation_date",
+          "review_answer_timestamp"
+        ],
+        "exact_duplicates": 0,
+        "null_counts": {
+          "review_comment_title": 87656,
+          "review_comment_message": 58247
+        }
+      },
+      "customers": {
+        "rows": 99441,
+        "cols": 5,
+        "columns": [
+          "customer_id",
+          "customer_unique_id",
+          "customer_zip_code_prefix",
+          "customer_city",
+          "customer_state"
+        ],
+        "exact_duplicates": 0,
+        "null_counts": {}
+      },
+      "products": {
+        "rows": 32951,
+        "cols": 9,
+        "columns": [
+          "product_id",
+          "product_category_name",
+          "product_name_lenght",
+          "product_description_lenght",
+          "product_photos_qty",
+          "product_weight_g",
+          "product_length_cm",
+          "product_height_cm",
+          "product_width_cm"
+        ],
+        "exact_duplicates": 0,
+        "null_counts": {
+          "product_category_name": 610,
+          "product_name_lenght": 610,
+          "product_description_lenght": 610,
+          "product_photos_qty": 610,
+          "product_weight_g": 2,
+          "product_length_cm": 2,
+          "product_height_cm": 2,
+          "product_width_cm": 2
+        }
+      },
+      "sellers": {
+        "rows": 3095,
+        "cols": 4,
+        "columns": [
+          "seller_id",
+          "seller_zip_code_prefix",
+          "seller_city",
+          "seller_state"
+        ],
+        "exact_duplicates": 0,
+        "null_counts": {}
+      },
+      "geo": {
+        "rows": 1000163,
+        "cols": 5,
+        "columns": [
+          "geolocation_zip_code_prefix",
+          "geolocation_lat",
+          "geolocation_lng",
+          "geolocation_city",
+          "geolocation_state"
+        ],
+        "exact_duplicates": 261831,
+        "null_counts": {}
+      },
+      "translation": {
+        "rows": 71,
+        "cols": 2,
+        "columns": [
+          "product_category_name",
+          "product_category_name_english"
+        ],
+        "exact_duplicates": 0,
+        "null_counts": {}
+      }
+    },
+    "quality_checks": {
+      "orders_unique_order_id": 99441,
+      "orders_unique_customer_id": 99441,
+      "customers_unique_customer_unique_id": 96096,
+      "orders_without_items": 775,
+      "orders_without_payments": 1,
+      "orders_without_reviews": 768,
+      "reviews_duplicate_order_id_rows": 551,
+      "reviews_duplicate_review_id_rows": 814,
+      "orders_delivered_missing_date": 8,
+      "orders_nondelivered_with_date": 6,
+      "orders_carrier_before_approved": 1359,
+      "orders_carrier_before_purchase": 166,
+      "orders_delivered_before_carrier": 23,
+      "orders_delivered_before_purchase": 0,
+      "payments_zero_or_negative_value": 9,
+      "payments_zero_installments": 2,
+      "payments_not_defined_type": 3,
+      "items_zero_freight": 383,
+      "items_nonpositive_price": 0,
+      "products_missing_category": 610,
+      "products_zero_weight_g": 4,
+      "unmapped_product_categories": [
+        "pc_gamer",
+        "portateis_cozinha_e_preparadores_de_alimentos"
+      ],
+      "geo_exact_duplicates": 261831,
+      "geo_outside_brazil_bbox": 29,
+      "order_status_distribution": {
+        "delivered": 96478,
+        "shipped": 1107,
+        "canceled": 625,
+        "unavailable": 609,
+        "invoiced": 314,
+        "processing": 301,
+        "created": 5,
+        "approved": 2
+      },
+      "purchase_date_min": "2016-09-04 21:15:19",
+      "purchase_date_max": "2018-10-17 17:30:18"
+    }
+  },
+  "cleaning": {
+    "cleaning_log": [
+      {
+        "table": "orders",
+        "action": "Flag timestamp anomalies without dropping orders",
+        "affected_rows": 203,
+        "rationale": "Mempertahankan seluruh 99.441 pesanan agar metrik GMV dan status pembatalan tetap akurat, sambil menandai inkonsistensi logistik agar kalkulasi SLA hanya menggunakan pesanan terkirim yang memiliki tanggal valid."
+      },
+      {
+        "table": "products",
+        "action": "Standardize typo column names, fill missing categories as 'uncategorized', map 2 missing Portuguese categories",
+        "affected_rows": 623,
+        "rationale": "Memperbaiki typo 'lenght' menjadi 'length', menjaga 610 produk tanpa kategori tetap terhitung sebagai 'uncategorized', dan menerjemahkan 'pc_gamer' serta 'portateis_cozinha_e_preparadores_de_alimentos'."
+      },
+      {
+        "table": "order_reviews",
+        "action": "Deduplicate multiple reviews per order_id keeping latest response",
+        "affected_rows": 551,
+        "rationale": "551 pesanan memiliki lebih dari satu review; agregasi ke grain order_id mengambil review terbaru agar join ke tabel pesanan bersifat 1:1 dan tidak menggandakan nilai GMV."
+      },
+      {
+        "table": "order_payments",
+        "action": "Normalize 'not_defined' payment_type to 'unknown' and flag zero-value/zero-installment rows",
+        "affected_rows": 14,
+        "rationale": "Baris bernilai 0 dan cicilan 0 biasanya berasal dari voucher atau pembatalan parsial; dipertahankan dengan flag agar total rekonsiliasi pembayaran tetap utuh."
+      },
+      {
+        "table": "geolocation",
+        "action": "Remove coordinates outside Brazil bounding box, drop exact duplicates, aggregate to zip_code_prefix median",
+        "affected_rows": 981152,
+        "rationale": "Menghapus 29 koordinat di luar Brasil dan 261.831 duplikat persis, lalu mengagregasi 1.000.163 baris menjadi 19,011 kode pos unik menggunakan median lat/lng yang tahan outlier."
+      }
+    ]
+  },
+  "marts": {
+    "orders_mart_shape": [
+      99441,
+      66
+    ],
+    "items_mart_shape": [
+      112650,
+      33
+    ],
+    "valid_distance_coverage_pct": 98.73
+  },
+  "reconciliation": {
+    "raw_orders_count": 99441,
+    "mart_orders_count": 99441,
+    "raw_items_count": 112650,
+    "mart_items_count": 112650,
+    "raw_gmv_price": 13591643.7,
+    "mart_gmv_price": 13591643.7,
+    "gmv_diff": 0.0,
+    "raw_freight_value": 2251909.54,
+    "mart_freight_value": 2251909.54,
+    "freight_diff": 0.0,
+    "raw_payment_value": 16008872.12,
+    "mart_payment_value": 16008872.12,
+    "payment_diff": 0.0
+  }
+}
