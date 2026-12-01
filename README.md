@@ -74,7 +74,7 @@ The project executes the standard 10-stage Data Analytics workflow, with every s
 
 ## Data Cleaning
 
-Data cleaning is implemented non-destructively in [prepare_data.py](script/prepare_data.py), writing clean Parquet derivatives without altering raw CSVs or dropping valid extreme transaction values (such as orders up to R$ 13,664.08 or severe delays up to 209.63 days). Every monetary figure reconciles to the exact cent between raw CSVs and analytical marts (`gmv_diff = 0.0`, `freight_diff = 0.0`, `payment_diff = 0.0`).
+Data cleaning is implemented non-destructively in [prepare_data.py](scripts/prepare_data.py), writing clean Parquet derivatives without altering raw CSVs or dropping valid extreme transaction values (such as orders up to R$ 13,664.08 or severe delays up to 209.63 days). Every monetary figure reconciles to the exact cent between raw CSVs and analytical marts (`gmv_diff = 0.0`, `freight_diff = 0.0`, `payment_diff = 0.0`).
 
 | Table | Identified Issue | Cleaning Action | Rows Affected |
 | :--- | :--- | :--- | ---: |
@@ -92,7 +92,7 @@ Data cleaning is implemented non-destructively in [prepare_data.py](script/prepa
 
 ## Data Transformation & Preparation
 
-To eliminate aggregation fan-out across differing table granularities, [prepare_data.py](script/prepare_data.py) separates cleaned entities into an order-grain mart (`olist_orders_mart.parquet`) and an item-grain mart (`olist_items_mart.parquet`), achieving 98.73% valid Haversine distance coverage across orders.
+To eliminate aggregation fan-out across differing table granularities, [prepare_data.py](scripts/prepare_data.py) separates cleaned entities into an order-grain mart (`olist_orders_mart.parquet`) and an item-grain mart (`olist_items_mart.parquet`), achieving 98.73% valid Haversine distance coverage across orders.
 
 | Feature / Output | Formula / Logic | Unit / Type | Analytical Role |
 | :--- | :--- | :--- | :--- |
@@ -112,7 +112,7 @@ To eliminate aggregation fan-out across differing table granularities, [prepare_
 
 ## Statistical Analysis
 
-Because monetary distributions are strongly right-skewed (`order_gross_value` mean R$ 159.83 vs. median R$ 105.28) and review scores follow an ordinal J-shaped distribution, [run_analysis.py](script/run_analysis.py) applies non-parametric statistical tests via `scipy.stats` on 95,824 delivered orders with valid delivery timestamps and review scores.
+Because monetary distributions are strongly right-skewed (`order_gross_value` mean R$ 159.83 vs. median R$ 105.28) and review scores follow an ordinal J-shaped distribution, [run_analysis.py](scripts/run_analysis.py) applies non-parametric statistical tests via `scipy.stats` on 95,824 delivered orders with valid delivery timestamps and review scores.
 
 | Statistical Test | Comparison / Variables | Test Statistic | Effect Size / Metric | p-value |
 | :--- | :--- | :--- | :--- | :--- |
@@ -125,7 +125,7 @@ Because monetary distributions are strongly right-skewed (`order_gross_value` me
 | Spearman Rank ($\rho$) | `delivery_delay_days` vs. `review_score` | $\rho = -0.1765$ | Negative association with SLA overrun | $< 0.001$ |
 
 ```python
-# Non-parametric SLA impact verification in script/run_analysis.py
+# Non-parametric SLA impact verification in scripts/run_analysis.py
 u_stat, u_pval = stats.mannwhitneyu(on_time_rev, late_rev, alternative="two-sided")
 rank_biserial = float(1.0 - (2.0 * u_stat) / (len(on_time_rev) * len(late_rev)))
 
@@ -338,15 +338,15 @@ All data cleaning, dual-mart generation, statistical tests, and interactive dash
    ```bash
    python -m venv .venv
    source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-   pip install -r script/requirements.txt
+   pip install -r scripts/requirements.txt
    ```
 2. **Rebuild cleaned Parquet tables and analytical marts (requires raw CSVs in `dataset/`):**
    ```bash
-   python script/prepare_data.py
+   python scripts/prepare_data.py
    ```
 3. **Recompute all KPIs, Pareto metrics, and SciPy statistical tests:**
    ```bash
-   python script/run_analysis.py
+   python scripts/run_analysis.py
    ```
 4. **Start the FastAPI analytical backend:**
    ```bash

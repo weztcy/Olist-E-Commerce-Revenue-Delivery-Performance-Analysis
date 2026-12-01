@@ -341,11 +341,11 @@
   },
   "dataAnalyticsSupportingFiles": [
     {
-      "name": "script/prepare_data.py",
+      "name": "scripts/prepare_data.py",
       "format": "PY"
     },
     {
-      "name": "script/run_analysis.py",
+      "name": "scripts/run_analysis.py",
       "format": "PY"
     },
     {
